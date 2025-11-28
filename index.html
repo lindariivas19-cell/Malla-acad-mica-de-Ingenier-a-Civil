@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Curricular Interactiva - Ingeniería Civil</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f7fa;
+        margin: 0;
+        padding: 20px;
+    }
+
+    h1 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 30px;
+    }
+
+    .grid {
+        display: flex;
+        gap: 20px;
+        overflow-x: auto;
+    }
+
+    .semester {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        width: 260px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .semester h2 {
+        text-align: center;
+        margin-bottom: 15px;
+        font-size: 18px;
+        color: #2a4d69;
+    }
+
+    .course {
+        background: #e9f0f6;
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        border-left: 6px solid #2a4d69;
+        position: relative;
+        transition: 0.2s;
+    }
+
+    .course:hover {
+        background: #dce8f3;
+    }
+
+    .course.locked {
+        background: #eee;
+        border-left-color: #999;
+        cursor: not-allowed;
+        color: #777;
+    }
+
+    .course.completed {
+        background: #c9f7d4;
+        border-left-color: #27ae60;
+        text-decoration: line-through;
+    }
+
+    .tooltip {
+        visibility: hidden;
+        background: #333;
+        color: white;
+        padding: 5px 8px;
+        border-radius: 5px;
+        position: absolute;
+        top: 0;
+        right: 0;
+        transform: translateY(-100%);
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .course.locked:hover .tooltip {
+        visibility: visible;
+    }
+</style>
+
+</head>
+<body>
+
+<h1>Malla Curricular Interactiva – Ingeniería Civil</h1>
+
+<div class="grid" id="grid"></div>
+  
+// ------------------------------------------------------------
+// TOTAL DE CRÉDITOS DEL PLAN
+// ------------------------------------------------------------
+const TOTAL_CREDITOS = 172;
+const CREDITOS_75 = 0.75 * TOTAL_CREDITOS; // → 129 créditos
+// Si después quieres 30% o 70% también puedo agregarlos.
+
+// ------------------------------------------------------------
+// MALLA (corregí errores de comillas, no cambié tu contenido)
+// ------------------------------------------------------------
+const semesters = {
+    "1 Semestre": [
+        {code:"01011502", name:"Cálculo Diferencial", req:[], credits:3},
+        {code:"01011506", name:"Cátedra Global", req:[], credits:2},
+        {code:"01011504", name:"Dibujo para Ingeniería", req:[], credits:2},
+        {code:"01011508", name:"General English I", req:[], credits:2},
+        {code:"01011503", name:"Geometría Euclidiana", req:[], credits:3},
+        {code:"01011505", name:"Introducción a la Ingeniería Civil", req:[], credits:3},
+        {code:"01011507", name:"Procesos Lectores y Escritura", req:[], credits:2},
+        {code:"01011501", name:"Razonamiento Matemático", req:[], credits:3}
+    ],
+
+    "2 Semestre": [
+        {code:"02011511", name:"Álgebra Lineal", req:[], credits:3},
+        {code:"02011509", name:"Cálculo Integral", req:["01011502"], credits:3},
+        {code:"02011513", name:"Expresión Oral", req:["01011507"], credits:2},
+        {code:"02011510", name:"Física Mecánica", req:["01011502"], credits:3},
+        {code:"02011514", name:"Formación Humanística", req:[], credits:2},
+        {code:"02011515", name:"General English II", req:["01011508"], credits:2},
+        {code:"02011512", name:"Geometría Descriptiva", req:["01011504"], credits:3}
+    ],
+
+    "3 Semestre": [
+        {code:"03011516", name:"Cálculo Vectorial", req:["02011509","02011511"], credits:3},
+        {code:"03011518", name:"Estática", req:["02011510","02011509"], credits:3},
+        {code:"03011521", name:"General English III", req:["02011515"], credits:2},
+        {code:"03011519", name:"Geomática", req:["01011504","02011510"], credits:3},
+        {code:"03011520", name:"Programación", req:[], credits:3},
+        {code:"03011517", name:"Química General", req:[], credits:3}
+    ],
+
+    "4 Semestre": [
+        {code:"04011523", name:"Calor y Ondas", req:["02011510"], credits:2},
+        {code:"04011522", name:"Ecuaciones Diferenciales", req:["02011509"], credits:3},
+        {code:"04011527", name:"General English IV", req:["03011521"], credits:2},
+        {code:"04011525", name:"Materiales de Construcción", req:["03011517"], credits:3},
+        {code:"04011526", name:"Probabilidad y Estadística", req:["02011509"], credits:3},
+        {code:"04011524", name:"Resistencia de Materiales", req:["03011518"], credits:3}
+    ],
+
+    "5 Semestre": [
+        {code:"05011532", name:"Análisis Estructural", req:["04011524","03011516"], credits:3},
+        {code:"05011528", name:"Análisis Numérico", req:["04011522"], credits:3},
+        {code:"05011531", name:"Estadística Inferencial", req:["04011526"], credits:2},
+        {code:"05011536", name:"General English V", req:["04011527"], credits:2},
+        {code:"05011530", name:"Geología", req:["03011519"], credits:3},
+        {code:"05011529", name:"Sensoramiento Remoto", req:["03011519","03011520"], credits:3},
+        {code:"05011533", name:"Técnicas de Construcción", req:["04011525"], credits:3}
+    ],
+
+    "6 Semestre": [
+        {code:"06011538", name:"Concreto I", req:["05011532"], credits:3},
+        {code:"06011539", name:"Diseño y Prototipado", req:["PORC_30"], credits:2},
+        {code:"06011534", name:"Electricidad y Magnetismo", req:["04011523"], credits:2},
+        {code:"06011535", name:"Mecánica de Fluidos", req:["04011522"], credits:3},
+        {code:"06011536", name:"Modelado y Simulación", req:["05011529","05011528"], credits:3},
+        {code:"06011537", name:"Presupuesto y Programación", req:["05011533","05011532"], credits:3}
+    ],
+
+    "7 Semestre": [
+        {code:"07011544", name:"Concreto II", req:["06011538"], credits:3},
+        {code:"07011542", name:"Diseño Geométrico de Vías", req:["06011536","02011512"], credits:3},
+        {code:"07011541", name:"Geotecnia I", req:["04011524","05011530"], credits:3},
+        {code:"07011543", name:"Hidráulica", req:["06011535","06011534"], credits:3},
+        {code:"07011540", name:"Hidrología", req:["05011531"], credits:3},
+        {code:"07011545", name:"Metodologías de Investigación", req:["06011539"], credits:2}
+    ],
+
+    "8 Semestre": [
+        {code:"08011548", name:"Acueductos y Alcantarillados", req:["07011543"], credits:3},
+        {code:"08011549", name:"Dinámica Estructural", req:["07011544"], credits:3},
+        {code:"08011551", name:"Electiva de profundización I", req:["PORC_75"], credits:3},
+        {code:"08011546", name:"Ingeniería de Proyectos", req:["PORC_70"], credits:3},
+        {code:"08011550", name:"Propuesta de Investigación", req:["07011545"], credits:2},
+        {code:"08011547", name:"Tránsito y Transporte", req:["07011542","05011531"], credits:3}
+    ],
+
+    "9 Semestre": [
+        {code:"09011553", name:"Contratación de Obras", req:["06011537"], credits:3},
+        {code:"09011558", name:"Electiva de profundización II", req:["PORC_75"], credits:3},
+        {code:"09011552", name:"Ética en Ingeniería Civil", req:["PORC_70"], credits:2},
+        {code:"09011556", name:"Geotecnia II", req:["07011541"], credits:3},
+        {code:"09011554", name:"Pavimentos", req:["07011541","08011547"], credits:3},
+        {code:"09011557", name:"Proyecto de Diseño", req:["08011550"], credits:3},
+        {code:"09011555", name:"Tratamiento de Aguas", req:["08011548"], credits:3}
+    ],
+
+    "10 Semestre": [
+        {code:"10011559", name:"Gestión Ambiental de Infraestructuras", req:["08011546"], credits:3}
+    ]
+};
+
+// ------------------------------------------------------------
+// LOCAL STORAGE
+// ------------------------------------------------------------
+let saved = JSON.parse(localStorage.getItem("civilProgress") || "{}");
+
+// COMPUTAR CRÉDITOS APROBADOS
+function totalCreditosAprobados() {
+    let sum = 0;
+    Object.values(semesters).flat().forEach(c => {
+        if (saved[c.code]) sum += c.credits;
+    });
+    return sum;
+}
+
+// ------------------------------------------------------------
+// RENDER
+// ------------------------------------------------------------
+const grid = document.getElementById("grid");
+for (let sem in semesters) {
+    const col = document.createElement("div");
+    col.className = "semester";
+    col.innerHTML = `<h2>${sem}</h2>`;
+
+    semesters[sem].forEach(course => {
+        const div = document.createElement("div");
+        div.className = "course";
+        div.dataset.code = course.code;
+        div.innerHTML = `<strong>${course.name}</strong><br>
+        <small>${course.code}</small>
+        <span class="tooltip"></span>`;
+        col.appendChild(div);
+    });
+    grid.appendChild(col);
+}
+
+// ------------------------------------------------------------
+// VERIFICAR REQUISITOS
+// ------------------------------------------------------------
+function cumpleRequisitoEspecial(req) {
+    const aprob = totalCreditosAprobados();
+
+    if (req === "PORC_75") return aprob >= CREDITOS_75;
+    return true;
+}
+
+// ------------------------------------------------------------
+// ACTUALIZAR BLOQUEOS
+// ------------------------------------------------------------
+function refreshCourses() {
+    document.querySelectorAll(".course").forEach(div => {
+        const code = div.dataset.code;
+        const course = Object.values(semesters).flat().find(c => c.code === code);
+        const tooltip = div.querySelector(".tooltip");
+
+        let missing = [];
+
+        course.req.forEach(r => {
+            if (r.startsWith("PORC_")) {
+                if (!cumpleRequisitoEspecial(r)) {
+                    missing.push("Debe aprobar 75% del plan (129 créditos)");
+                }
+            } else if (!saved[r]) {
+                missing.push(r);
+            }
+        });
+
+        if (saved[code]) {
+            div.classList.add("completed");
+            div.classList.remove("locked");
+            tooltip.textContent = "";
+        } else if (missing.length > 0) {
+            div.classList.add("locked");
+            tooltip.textContent = "Requiere: " + missing.join(", ");
+        } else {
+            div.classList.remove("locked");
+            div.classList.remove("completed");
+            tooltip.textContent = "";
+        }
+    });
+}
+refreshCourses();
+
+// ------------------------------------------------------------
+// CLICK
+// ------------------------------------------------------------
+document.querySelectorAll(".course").forEach(div => {
+    div.onclick = () => {
+        const code = div.dataset.code;
+        const course = Object.values(semesters).flat().find(c => c.code === code);
+
+        // verificar
+        let bloqueado = false;
+        for (let r of course.req) {
+            if (r.startsWith("PORC_")) {
+                if (!cumpleRequisitoEspecial(r)) bloqueado = true;
+            } else if (!saved[r]) bloqueado = true;
+        }
+
+        if (bloqueado) return;
+
+        saved[code] = !saved[code];
+        localStorage.setItem("civilProgress", JSON.stringify(saved));
+        refreshCourses();
+    };
+});
+</script>
