@@ -1,98 +1,4 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<title>Malla Curricular Interactiva - Ingeniería Civil</title>
-
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        background: #f4f7fa;
-        margin: 0;
-        padding: 20px;
-    }
-
-    h1 {
-        text-align: center;
-        color: #333;
-        margin-bottom: 30px;
-    }
-
-    .grid {
-        display: flex;
-        gap: 20px;
-        overflow-x: auto;
-    }
-
-    .semester {
-        background: white;
-        padding: 15px;
-        border-radius: 10px;
-        width: 260px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    }
-
-    .semester h2 {
-        text-align: center;
-        margin-bottom: 15px;
-        font-size: 18px;
-        color: #2a4d69;
-    }
-
-    .course {
-        background: #e9f0f6;
-        padding: 10px;
-        margin-bottom: 10px;
-        border-radius: 8px;
-        cursor: pointer;
-        border-left: 6px solid #2a4d69;
-        position: relative;
-        transition: 0.2s;
-    }
-
-    .course:hover {
-        background: #dce8f3;
-    }
-
-    .course.locked {
-        background: #eee;
-        border-left-color: #999;
-        cursor: not-allowed;
-        color: #777;
-    }
-
-    .course.completed {
-        background: #c9f7d4;
-        border-left-color: #27ae60;
-        text-decoration: line-through;
-    }
-
-    .tooltip {
-        visibility: hidden;
-        background: #333;
-        color: white;
-        padding: 5px 8px;
-        border-radius: 5px;
-        position: absolute;
-        top: 0;
-        right: 0;
-        transform: translateY(-100%);
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    .course.locked:hover .tooltip {
-        visibility: visible;
-    }
-</style>
-
-</head>
-<body>
-
-<h1>Malla Curricular Interactiva – Ingeniería Civil</h1>
-
-<div class="grid" id="grid"></div>
-  
+<script>
 // ------------------------------------------------------------
 // TOTAL DE CRÉDITOS DEL PLAN
 // ------------------------------------------------------------
@@ -174,7 +80,7 @@ const semesters = {
     "8 Semestre": [
         {code:"08011548", name:"Acueductos y Alcantarillados", req:["07011543"], credits:3},
         {code:"08011549", name:"Dinámica Estructural", req:["07011544"], credits:3},
-        {code:"08011551", name:"Electiva de profundización I", req:["PORC_75"], credits:3},
+        {code:"08011551", name:"Electiva I", req:["PORC_75"], credits:3},
         {code:"08011546", name:"Ingeniería de Proyectos", req:["PORC_70"], credits:3},
         {code:"08011550", name:"Propuesta de Investigación", req:["07011545"], credits:2},
         {code:"08011547", name:"Tránsito y Transporte", req:["07011542","05011531"], credits:3}
@@ -182,7 +88,7 @@ const semesters = {
 
     "9 Semestre": [
         {code:"09011553", name:"Contratación de Obras", req:["06011537"], credits:3},
-        {code:"09011558", name:"Electiva de profundización II", req:["PORC_75"], credits:3},
+        {code:"09011558", name:"Electiva II", req:["PORC_75"], credits:3},
         {code:"09011552", name:"Ética en Ingeniería Civil", req:["PORC_70"], credits:2},
         {code:"09011556", name:"Geotecnia II", req:["07011541"], credits:3},
         {code:"09011554", name:"Pavimentos", req:["07011541","08011547"], credits:3},
